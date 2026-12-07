@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+
 import {
   Users,
   BriefcaseBusiness,
@@ -7,17 +8,22 @@ import {
   CheckCircle,
   GraduationCap,
   Clock,
-  RefreshCw
+  RefreshCw,
+  PlusCircle
 } from "lucide-react";
 
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+
   const [stats, setStats] = useState(null);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Fetch admin dashboard data
   const fetchAdminData = async () => {
     try {
       setLoading(true);
@@ -45,6 +51,7 @@ function AdminDashboard() {
     fetchAdminData();
   }, []);
 
+  // Loading state
   if (loading) {
     return (
       <div className="admin-page">
@@ -53,10 +60,12 @@ function AdminDashboard() {
     );
   }
 
+  // Error state
   if (error) {
     return (
       <div className="admin-page">
         <div className="admin-error">{error}</div>
+
         <button onClick={fetchAdminData}>
           Try Again
         </button>
@@ -64,6 +73,7 @@ function AdminDashboard() {
     );
   }
 
+  // Dashboard statistics
   const statCards = [
     {
       title: "Total Students",
@@ -99,27 +109,49 @@ function AdminDashboard() {
 
   return (
     <div className="admin-page">
+
+      {/* Dashboard Header */}
       <div className="admin-header">
         <div>
           <h1>Admin Dashboard</h1>
-          <p>Monitor students, jobs and placement activities.</p>
+          <p>
+            Monitor students, jobs and placement activities.
+          </p>
         </div>
 
-        <button
-          className="admin-refresh-btn"
-          onClick={fetchAdminData}
-        >
-          <RefreshCw size={17} />
-          Refresh
-        </button>
+        <div className="admin-header-actions">
+
+          {/* Manage Jobs Button */}
+          <button
+            className="admin-manage-jobs-btn"
+            onClick={() => navigate("/manage-jobs")}
+          >
+            <PlusCircle size={17} />
+            Manage Jobs
+          </button>
+
+          {/* Refresh Button */}
+          <button
+            className="admin-refresh-btn"
+            onClick={fetchAdminData}
+          >
+            <RefreshCw size={17} />
+            Refresh
+          </button>
+
+        </div>
       </div>
 
+      {/* Statistics Cards */}
       <div className="admin-stats-grid">
         {statCards.map((card) => {
           const Icon = card.icon;
 
           return (
-            <div className="admin-stat-card" key={card.title}>
+            <div
+              className="admin-stat-card"
+              key={card.title}
+            >
               <div className="admin-stat-icon">
                 <Icon size={24} />
               </div>
@@ -133,6 +165,7 @@ function AdminDashboard() {
         })}
       </div>
 
+      {/* Additional Statistics */}
       <div className="admin-extra-stats">
         <div>
           <h3>{stats?.totalInterviewQuestions || 0}</h3>
@@ -145,11 +178,15 @@ function AdminDashboard() {
         </div>
       </div>
 
+      {/* Registered Students */}
       <div className="admin-students-card">
+
         <div className="admin-section-heading">
           <div>
             <h2>Registered Students</h2>
-            <p>Student accounts registered on SkillBridge AI</p>
+            <p>
+              Student accounts registered on SkillBridge AI
+            </p>
           </div>
 
           <span>{students.length} Students</span>
@@ -162,6 +199,7 @@ function AdminDashboard() {
         ) : (
           <div className="admin-table-wrapper">
             <table className="admin-table">
+
               <thead>
                 <tr>
                   <th>Student Name</th>
@@ -177,10 +215,21 @@ function AdminDashboard() {
                 {students.map((student) => (
                   <tr key={student._id}>
                     <td>{student.name}</td>
+
                     <td>{student.email}</td>
-                    <td>{student.college || "Not added"}</td>
-                    <td>{student.branch || "Not added"}</td>
-                    <td>{student.graduationYear || "Not added"}</td>
+
+                    <td>
+                      {student.college || "Not added"}
+                    </td>
+
+                    <td>
+                      {student.branch || "Not added"}
+                    </td>
+
+                    <td>
+                      {student.graduationYear || "Not added"}
+                    </td>
+
                     <td>
                       {student.skills?.length
                         ? student.skills.join(", ")
@@ -189,10 +238,13 @@ function AdminDashboard() {
                   </tr>
                 ))}
               </tbody>
+
             </table>
           </div>
         )}
+
       </div>
+
     </div>
   );
 }
