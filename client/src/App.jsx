@@ -18,6 +18,7 @@ import ApplicationTracking from "./pages/ApplicationTracking";
 
 import AdminDashboard from "./pages/AdminDashboard";
 import ManageJobs from "./pages/ManageJobs";
+import ManageCourses from "./pages/ManageCourses";
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/manage-jobs" element={<ManageJobs />} />
+         <Route path="/manage-courses" element={<ManageCourses />} />
       </Route>
     </Routes>
   );

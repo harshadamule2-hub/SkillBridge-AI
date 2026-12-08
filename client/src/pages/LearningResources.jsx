@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import {
   BookOpen,
   Search,
@@ -8,86 +9,43 @@ import {
   GraduationCap
 } from "lucide-react";
 
-const courses = [
-  {
-    title: "HTML & CSS Fundamentals",
-    technology: "HTML/CSS",
-    difficulty: "Beginner",
-    duration: "4 Weeks",
-    description: "Learn webpage structure, styling, layouts and responsive web design.",
-    skills: ["HTML", "CSS", "Responsive Design"],
-    link: "https://developer.mozilla.org/en-US/docs/Learn_web_development"
-  },
-  {
-    title: "JavaScript for Beginners",
-    technology: "JavaScript",
-    difficulty: "Beginner",
-    duration: "6 Weeks",
-    description: "Understand variables, functions, arrays, objects and modern JavaScript.",
-    skills: ["JavaScript", "ES6", "DOM"],
-    link: "https://javascript.info/"
-  },
-  {
-    title: "React.js Complete Guide",
-    technology: "React",
-    difficulty: "Intermediate",
-    duration: "5 Weeks",
-    description: "Learn React components, props, hooks, state and routing.",
-    skills: ["React", "Components", "Hooks"],
-    link: "https://react.dev/learn"
-  },
-  {
-    title: "Node.js and Express.js",
-    technology: "Node.js",
-    difficulty: "Intermediate",
-    duration: "5 Weeks",
-    description: "Build backend applications and REST APIs using Node.js and Express.",
-    skills: ["Node.js", "Express.js", "REST API"],
-    link: "https://nodejs.org/en/learn"
-  },
-  {
-    title: "MongoDB Database Basics",
-    technology: "MongoDB",
-    difficulty: "Beginner",
-    duration: "3 Weeks",
-    description: "Learn document databases, collections, queries and CRUD operations.",
-    skills: ["MongoDB", "Database", "CRUD"],
-    link: "https://www.mongodb.com/docs/manual/"
-  },
-  {
-    title: "Python Programming",
-    technology: "Python",
-    difficulty: "Beginner",
-    duration: "6 Weeks",
-    description: "Learn Python syntax, data structures, functions and object-oriented programming.",
-    skills: ["Python", "Programming", "OOP"],
-    link: "https://docs.python.org/3/tutorial/"
-  },
-  {
-    title: "Data Structures and Algorithms",
-    technology: "DSA",
-    difficulty: "Intermediate",
-    duration: "8 Weeks",
-    description: "Practice arrays, strings, linked lists, stacks, queues and algorithms.",
-    skills: ["DSA", "Problem Solving", "Algorithms"],
-    link: "https://www.geeksforgeeks.org/data-structures/"
-  },
-  {
-    title: "SQL and Database Management",
-    technology: "SQL",
-    difficulty: "Beginner",
-    duration: "4 Weeks",
-    description: "Learn SQL queries, joins, database design and data management.",
-    skills: ["SQL", "Queries", "DBMS"],
-    link: "https://www.w3schools.com/sql/"
-  }
-];
+import API from "../services/api";
 
 function LearningResources() {
+  const [courses, setCourses] = useState([]);
+
   const [search, setSearch] = useState("");
   const [technology, setTechnology] = useState("All");
   const [difficulty, setDifficulty] = useState("All");
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch courses from MongoDB
+  const fetchCourses = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await API.get("/courses");
+
+      setCourses(response.data.courses || []);
+
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Unable to load learning resources."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  // Filter courses
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
       course.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -105,13 +63,23 @@ function LearningResources() {
     return matchesSearch && matchesTechnology && matchesDifficulty;
   });
 
+  // Get available technology areas
+  const technologies = [
+    ...new Set(courses.map((course) => course.technology))
+  ];
+
   return (
     <div className="learning-page">
 
+      {/* Page Header */}
       <div className="learning-header">
         <div>
-          <span className="learning-eyebrow">CAREER DEVELOPMENT</span>
+          <span className="learning-eyebrow">
+            CAREER DEVELOPMENT
+          </span>
+
           <h1>Learning Resources</h1>
+
           <p>
             Explore courses and improve your technical skills for placements.
           </p>
@@ -122,9 +90,12 @@ function LearningResources() {
         </div>
       </div>
 
+      {/* Statistics */}
       <div className="learning-stats">
+
         <div className="learning-stat-card">
           <BookOpen size={25} />
+
           <div>
             <h2>{courses.length}</h2>
             <p>Available Courses</p>
@@ -133,17 +104,21 @@ function LearningResources() {
 
         <div className="learning-stat-card">
           <GraduationCap size={25} />
+
           <div>
-            <h2>{new Set(courses.map((course) => course.technology)).size}</h2>
+            <h2>{technologies.length}</h2>
             <p>Technology Areas</p>
           </div>
         </div>
+
       </div>
 
+      {/* Search and Filters */}
       <div className="learning-filters">
 
         <div className="learning-search">
           <Search size={19} />
+
           <input
             type="text"
             placeholder="Search courses or skills..."
@@ -157,8 +132,11 @@ function LearningResources() {
           onChange={(e) => setTechnology(e.target.value)}
         >
           <option value="All">All Technologies</option>
-          {[...new Set(courses.map((course) => course.technology))].map((item) => (
-            <option key={item} value={item}>{item}</option>
+
+          {technologies.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
           ))}
         </select>
 
@@ -174,31 +152,65 @@ function LearningResources() {
 
       </div>
 
+      {/* Course Results */}
       <div className="learning-results-heading">
         <h2>Explore Courses</h2>
         <span>{filteredCourses.length} courses found</span>
       </div>
 
-      {filteredCourses.length === 0 ? (
+      {/* Loading */}
+      {loading ? (
+        <div className="learning-empty">
+          <BookOpen size={35} />
+          <h3>Loading courses...</h3>
+          <p>Please wait while we fetch learning resources.</p>
+        </div>
+
+      ) : error ? (
+
+        /* Error */
+        <div className="learning-empty">
+          <h3>Unable to load courses</h3>
+          <p>{error}</p>
+
+          <button onClick={fetchCourses}>
+            Try Again
+          </button>
+        </div>
+
+      ) : filteredCourses.length === 0 ? (
+
+        /* Empty State */
         <div className="learning-empty">
           <BookOpen size={35} />
           <h3>No courses found</h3>
           <p>Try another search or change your filters.</p>
         </div>
+
       ) : (
+
+        /* Course Cards */
         <div className="learning-course-grid">
 
           {filteredCourses.map((course) => (
-            <div className="learning-course-card" key={course.title}>
+
+            <div
+              className="learning-course-card"
+              key={course._id}
+            >
 
               <div className="learning-course-top">
+
                 <div className="learning-course-icon">
                   <BookOpen size={25} />
                 </div>
 
-                <span className={`learning-level ${course.difficulty.toLowerCase()}`}>
+                <span
+                  className={`learning-level ${course.difficulty.toLowerCase()}`}
+                >
                   {course.difficulty}
                 </span>
+
               </div>
 
               <span className="learning-technology">
@@ -212,28 +224,35 @@ function LearningResources() {
               </p>
 
               <div className="learning-skills">
-                {course.skills.map((skill) => (
-                  <span key={skill}>{skill}</span>
+                {(course.skills || []).map((skill, index) => (
+                  <span key={`${course._id}-${index}`}>
+                    {skill}
+                  </span>
                 ))}
               </div>
 
               <div className="learning-course-footer">
+
                 <span>
                   <Clock size={15} />
-                  {course.duration}
+                  {course.duration || "Self-paced"}
                 </span>
 
-                <a
-                  href={course.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Start Learning
-                  <ExternalLink size={15} />
-                </a>
+                {course.resourceUrl && (
+                  <a
+                    href={course.resourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Start Learning
+                    <ExternalLink size={15} />
+                  </a>
+                )}
+
               </div>
 
             </div>
+
           ))}
 
         </div>

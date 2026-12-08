@@ -3485,3 +3485,247 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* ============================= */
+
+
+/* MANAGE COURSES PAGE */
+
+
+/* ============================= */
+
+.manage-courses-page {
+    padding: 35px;
+    min-height: 100vh;
+    background: #f8faff;
+}
+
+.manage-courses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.manage-courses-header h1 {
+    font-size: 28px;
+    color: #172033;
+    margin-bottom: 8px;
+}
+
+.manage-courses-header p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.manage-courses-count {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    background: #eef2ff;
+    color: #4f46e5;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.manage-courses-form-card,
+.manage-courses-list-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.manage-courses-form-card h2,
+.manage-courses-list-card h2 {
+    font-size: 20px;
+    color: #172033;
+    margin-bottom: 22px;
+}
+
+.manage-courses-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.manage-courses-form-grid label,
+.manage-courses-description label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.manage-courses-form-grid input,
+.manage-courses-form-grid select,
+.manage-courses-description textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    background: #ffffff;
+}
+
+.manage-courses-form-grid input:focus,
+.manage-courses-form-grid select:focus,
+.manage-courses-description textarea:focus {
+    border-color: #6366f1;
+}
+
+.manage-courses-form-grid small {
+    display: block;
+    margin-top: 6px;
+    color: #8792a5;
+    font-size: 12px;
+}
+
+.manage-courses-description {
+    margin-top: 20px;
+}
+
+.manage-courses-description textarea {
+    resize: vertical;
+}
+
+.manage-courses-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.manage-courses-submit,
+.manage-courses-cancel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.manage-courses-submit {
+    background: #4f46e5;
+    color: #ffffff;
+}
+
+.manage-courses-submit:hover {
+    background: #4338ca;
+}
+
+.manage-courses-cancel {
+    background: #eef2f7;
+    color: #344054;
+}
+
+.manage-courses-success,
+.manage-courses-error {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.manage-courses-success {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+.manage-courses-error {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.manage-courses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.manage-course-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+}
+
+.manage-course-info h3 {
+    font-size: 16px;
+    color: #172033;
+    margin-bottom: 7px;
+}
+
+.manage-course-info p {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.manage-course-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.manage-course-skills span {
+    background: #eef2ff;
+    color: #4f46e5;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.manage-course-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.manage-course-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.manage-course-actions button:last-child {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.manage-course-actions button:hover {
+    opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+    .manage-courses-page {
+        padding: 20px;
+    }
+    .manage-courses-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .manage-courses-form-grid {
+        grid-template-columns: 1fr;
+    }
+    .manage-course-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

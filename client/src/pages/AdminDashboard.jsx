@@ -9,7 +9,8 @@ import {
   GraduationCap,
   Clock,
   RefreshCw,
-  PlusCircle
+  PlusCircle,
+   BookOpen
 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
@@ -121,23 +122,32 @@ function AdminDashboard() {
 
         <div className="admin-header-actions">
 
-          {/* Manage Jobs Button */}
-          <button
-            className="admin-manage-jobs-btn"
-            onClick={() => navigate("/manage-jobs")}
-          >
-            <PlusCircle size={17} />
-            Manage Jobs
-          </button>
+         {/* Manage Jobs Button */}
+<button
+  className="admin-manage-jobs-btn"
+  onClick={() => navigate("/manage-jobs")}
+>
+  <PlusCircle size={17} />
+  Manage Jobs
+</button>
 
-          {/* Refresh Button */}
-          <button
-            className="admin-refresh-btn"
-            onClick={fetchAdminData}
-          >
-            <RefreshCw size={17} />
-            Refresh
-          </button>
+{/* Manage Courses Button */}
+<button
+  className="admin-manage-jobs-btn"
+  onClick={() => navigate("/manage-courses")}
+>
+  <BookOpen size={17} />
+  Manage Courses
+</button>
+
+{/* Refresh Button */}
+<button
+  className="admin-refresh-btn"
+  onClick={fetchAdminData}
+>
+  <RefreshCw size={17} />
+  Refresh
+</button>
 
         </div>
       </div>
