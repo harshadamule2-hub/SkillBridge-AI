@@ -3,13 +3,25 @@ import { Navigate, Outlet } from "react-router-dom";
 
 function ProtectedRoute({ allowedRoles }) {
   const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
 
-  if (!token) {
+  let user = null;
+
+  try {
+    user = JSON.parse(localStorage.getItem("user") || "null");
+  } catch (error) {
+    console.error("Invalid user data in localStorage");
+  }
+
+  // Check login
+  if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
+  // Check user role
+  if (
+    allowedRoles &&
+    (!user.role || !allowedRoles.includes(user.role))
+  ) {
     return <Navigate to="/dashboard" replace />;
   }
 

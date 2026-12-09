@@ -3729,3 +3729,314 @@
         flex-direction: column;
     }
 }
+
+
+/* AI Resume Improvement Page */
+
+.ai-resume-page {
+    padding: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.ai-resume-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    color: #4f46e5;
+}
+
+.ai-resume-header h1 {
+    color: #1e293b;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.ai-resume-header p {
+    color: #64748b;
+}
+
+.ai-resume-card {
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.ai-resume-card>svg {
+    color: #6366f1;
+    margin-bottom: 15px;
+}
+
+.ai-resume-card h2 {
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+.ai-resume-card p {
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.ai-resume-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.ai-resume-button:hover {
+    background: #4338ca;
+}
+
+.ai-resume-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.ai-resume-privacy {
+    font-size: 12px;
+    margin: 18px 0 0 !important;
+}
+
+.ai-resume-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 25px;
+}
+
+.ai-resume-results {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    margin-top: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.ai-resume-results h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #4f46e5;
+    margin-bottom: 20px;
+}
+
+.ai-resume-suggestion-text {
+    color: #334155;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.spin-icon {
+    animation: aiResumeSpin 1s linear infinite;
+}
+
+@keyframes aiResumeSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 600px) {
+    .ai-resume-page {
+        padding: 18px;
+    }
+    .ai-resume-card {
+        padding: 25px 18px;
+    }
+    .ai-resume-header h1 {
+        font-size: 23px;
+    }
+}
+
+
+/* AI Interview Preparation Page */
+
+.ai-interview-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+.ai-interview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    color: #4f46e5;
+}
+
+.ai-interview-header h1 {
+    color: #1e293b;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.ai-interview-header p {
+    color: #64748b;
+}
+
+.ai-interview-card {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.ai-interview-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #4f46e5;
+    margin-bottom: 22px;
+}
+
+.ai-interview-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.ai-interview-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.ai-interview-field label {
+    color: #334155;
+    font-weight: 600;
+}
+
+.ai-interview-field input,
+.ai-interview-field select,
+.ai-interview-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: white;
+}
+
+.ai-interview-field input:focus,
+.ai-interview-field select:focus,
+.ai-interview-field textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.ai-interview-field textarea {
+    resize: vertical;
+}
+
+.ai-interview-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.ai-interview-button:hover {
+    background: #4338ca;
+}
+
+.ai-interview-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.ai-interview-description {
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.ai-interview-results {
+    border-left: 4px solid #6366f1;
+}
+
+.ai-interview-question-text {
+    color: #334155;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-interview-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.ai-interview-feedback {
+    background: #f8fafc;
+    padding: 22px;
+    border-radius: 10px;
+    margin-top: 25px;
+    border: 1px solid #e2e8f0;
+}
+
+.ai-interview-feedback h3 {
+    color: #4f46e5;
+    margin-bottom: 15px;
+}
+
+.ai-interview-spinner {
+    animation: aiInterviewSpin 1s linear infinite;
+}
+
+@keyframes aiInterviewSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 650px) {
+    .ai-interview-page {
+        padding: 18px;
+    }
+    .ai-interview-card {
+        padding: 22px 18px;
+    }
+    .ai-interview-form {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .ai-interview-header h1 {
+        font-size: 23px;
+    }
+}

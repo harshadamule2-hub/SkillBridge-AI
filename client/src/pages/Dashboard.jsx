@@ -16,7 +16,8 @@ import {
   CheckCircle,
   Clock,
   ArrowUpRight,
-  LogOut
+  LogOut,
+  Sparkles
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -25,32 +26,58 @@ import { useEffect, useState } from "react";
 
 function Dashboard() {
   const navigate = useNavigate();
+
   const [userData, setUserData] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
 
-useEffect(() => {
-  const fetchUser = async () => {
-    try {
-      const response = await API.get("/auth/me");
-      setUserData(response.data.user);
-      console.log("Authenticated User:", response.data);
-    } catch (error) {
-      console.error(
-        "Authentication failed:",
-        error.response?.data || error.message
-      );
-    }
-  };
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setDashboardError("");
 
-  fetchUser();
-}, []);
+        const [userResponse, jobsResponse] = await Promise.all([
+          API.get("/auth/me"),
+          API.get("/jobs/recommendations")
+        ]);
 
-  // Get logged-in student information
+        setUserData(userResponse.data.user);
+
+        setJobs(
+          jobsResponse.data.recommendations || []
+        );
+
+      } catch (error) {
+        console.error(
+          "Dashboard Data Error:",
+          error.response?.data || error.message
+        );
+
+        setDashboardError(
+          "Unable to load some dashboard information. Please refresh the page."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
   const username =
-  userData?.name ||
-  localStorage.getItem("username") ||
-  "Student";
+    userData?.name ||
+    localStorage.getItem("username") ||
+    "Student";
 
-  // Logout function
+  const skills = Array.isArray(userData?.skills)
+    ? userData.skills
+    : [];
+
+  const atsScore = userData?.atsScore;
+
+  const hasResume = Boolean(userData?.resume);
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -60,34 +87,7 @@ useEffect(() => {
     navigate("/login", { replace: true });
   };
 
-  const skills = [
-    { name: "React.js", progress: 85 },
-    { name: "JavaScript", progress: 90 },
-    { name: "Node.js", progress: 65 },
-    { name: "MongoDB", progress: 70 },
-    { name: "Python", progress: 55 }
-  ];
-
-  const jobs = [
-    {
-      company: "Infosys",
-      role: "Frontend Developer",
-      location: "Pune",
-      match: "92%"
-    },
-    {
-      company: "TCS",
-      role: "Software Developer",
-      location: "Mumbai",
-      match: "88%"
-    },
-    {
-      company: "Wipro",
-      role: "Web Developer",
-      location: "Bangalore",
-      match: "84%"
-    }
-  ];
+  const recommendedJobs = jobs.slice(0, 3);
 
   return (
     <div className="dashboard-layout">
@@ -111,37 +111,50 @@ useEffect(() => {
             Dashboard
           </a>
 
-         <Link to="/resume-analyzer" className="side-link">
-  <FileText size={19} />
-  Resume Analyzer
-</Link>
-<Link to="/profile" className="side-link">
-  <UserCircle size={19} />
-  My Profile
-</Link>
-<Link to="/skill-gap-analysis" className="side-link">
-  <Target size={19} />
-  Skill Gap Analysis
-</Link>
+          <Link to="/resume-analyzer" className="side-link">
+            <FileText size={19} />
+            Resume Analyzer
+          </Link>
+
+          <Link to="/ai-resume-improvement" className="side-link">
+            <Sparkles size={19} />
+            AI Resume Improvement
+          </Link>
+
+          <Link to="/profile" className="side-link">
+            <UserCircle size={19} />
+            My Profile
+          </Link>
+
+          <Link to="/skill-gap-analysis" className="side-link">
+            <Target size={19} />
+            Skill Gap Analysis
+          </Link>
 
           <Link to="/job-recommendations" className="side-link">
-  <BriefcaseBusiness size={19} />
-  Job Recommendations
-</Link>
+            <BriefcaseBusiness size={19} />
+            Job Recommendations
+          </Link>
 
           <Link to="/interview-preparation" className="side-link">
-  <BrainCircuit size={19} />
-  Interview Preparation
-</Link>
+            <BrainCircuit size={19} />
+            Interview Preparation
+          </Link>
 
-         <Link to="/learning-resources" className="side-link">
-  <BookOpen size={19} />
-  Learning Resources
-</Link>
-<Link to="/application-tracking" className="side-link">
-  <ClipboardList size={19} />
-  Application Tracking
-</Link>
+          <Link to="/ai-interview-preparation" className="side-link">
+            <Sparkles size={19} />
+            AI Interview Preparation
+          </Link>
+
+          <Link to="/learning-resources" className="side-link">
+            <BookOpen size={19} />
+            Learning Resources
+          </Link>
+
+          <Link to="/application-tracking" className="side-link">
+            <ClipboardList size={19} />
+            Application Tracking
+          </Link>
 
         </div>
 
@@ -230,6 +243,12 @@ useEffect(() => {
 
         </section>
 
+        {dashboardError && (
+          <div className="ai-interview-error">
+            {dashboardError}
+          </div>
+        )}
+
         {/* Dashboard Statistics */}
         <section className="dashboard-stats">
 
@@ -239,11 +258,18 @@ useEffect(() => {
               <FileText />
             </div>
 
-            <h2>82/100</h2>
+            <h2>
+              {loading
+                ? "..."
+                : atsScore != null
+                  ? `${atsScore}/100`
+                  : "Not analyzed"}
+            </h2>
 
-            <p className="positive">
-              <TrendingUp size={15} />
-              Good resume compatibility
+            <p>
+              {atsScore != null
+                ? "Your resume compatibility score"
+                : "Upload and analyze your resume"}
             </p>
           </div>
 
@@ -253,7 +279,10 @@ useEffect(() => {
               <BrainCircuit />
             </div>
 
-            <h2>12</h2>
+            <h2>
+              {loading ? "..." : skills.length}
+            </h2>
+
             <p>Skills in your profile</p>
           </div>
 
@@ -263,21 +292,31 @@ useEffect(() => {
               <BriefcaseBusiness />
             </div>
 
-            <h2>24</h2>
-            <p>Potential job matches</p>
+            <h2>
+              {loading ? "..." : jobs.length}
+            </h2>
+
+            <p>Available job matches</p>
           </div>
 
           <div className="dashboard-stat-card">
             <div className="stat-top">
-              <span>Career Readiness</span>
+              <span>Resume Status</span>
               <Target />
             </div>
 
-            <h2>78%</h2>
+            <h2>
+              {loading
+                ? "..."
+                : hasResume
+                  ? "Uploaded"
+                  : "Pending"}
+            </h2>
 
-            <p className="positive">
-              <TrendingUp size={15} />
-              Keep improving
+            <p>
+              {hasResume
+                ? "Resume available in your profile"
+                : "Upload your resume to get started"}
             </p>
           </div>
 
@@ -292,37 +331,36 @@ useEffect(() => {
             <div className="panel-heading">
               <div>
                 <h3>Technical Skills</h3>
-                <p>Your current skill development progress</p>
+                <p>Your skills added to your profile</p>
               </div>
 
               <BrainCircuit size={22} />
             </div>
 
-            {skills.map((skill) => (
-              <div className="skill-row" key={skill.name}>
-
-                <div className="skill-info">
-                  <span>{skill.name}</span>
-                  <b>{skill.progress}%</b>
+            {loading ? (
+              <p>Loading skills...</p>
+            ) : skills.length > 0 ? (
+              skills.map((skill, index) => (
+                <div className="skill-row" key={`${skill}-${index}`}>
+                  <div className="skill-info">
+                    <span>{skill}</span>
+                    <CheckCircle size={17} />
+                  </div>
                 </div>
-
-                <div className="skill-track">
-                  <div
-                    style={{ width: `${skill.progress}%` }}
-                  />
-                </div>
-
-              </div>
-            ))}
+              ))
+            ) : (
+              <p>No skills added yet. Update your profile.</p>
+            )}
 
             <button
-  className="text-action"
-  type="button"
-  onClick={() => navigate("/skill-gap-analysis")}
->
-  View Skill Analysis
-  <ArrowUpRight size={16} />
-</button>
+              className="text-action"
+              type="button"
+              onClick={() => navigate("/profile")}
+            >
+              Update Skills
+              <ArrowUpRight size={16} />
+            </button>
+
           </section>
 
           {/* Resume Overview */}
@@ -340,25 +378,40 @@ useEffect(() => {
             <div className="ats-score">
               <div className="ats-circle">
                 <div>
-                  <h2>82</h2>
+                  <h2>
+                    {loading
+                      ? "..."
+                      : atsScore != null
+                        ? atsScore
+                        : "--"}
+                  </h2>
                   <span>Out of 100</span>
                 </div>
               </div>
             </div>
 
             <div className="ats-message">
-              <CheckCircle size={18} />
-              Your sample resume score is good!
+              {hasResume ? (
+                <>
+                  <CheckCircle size={18} />
+                  Your resume has been uploaded.
+                </>
+              ) : (
+                <>
+                  <Clock size={18} />
+                  Upload your resume to view its score.
+                </>
+              )}
             </div>
 
             <button
-  className="text-action"
-  type="button"
-  onClick={() => navigate("/resume-analyzer")}
->
-  Analyze Resume
-  <ArrowUpRight size={16} />
-</button>
+              className="text-action"
+              type="button"
+              onClick={() => navigate("/resume-analyzer")}
+            >
+              Analyze Resume
+              <ArrowUpRight size={16} />
+            </button>
 
           </section>
 
@@ -370,7 +423,7 @@ useEffect(() => {
           <div className="panel-heading">
             <div>
               <h3>Recommended Jobs</h3>
-              <p>Job opportunities based on your sample profile</p>
+              <p>Opportunities based on your profile skills</p>
             </div>
 
             <BriefcaseBusiness size={22} />
@@ -378,33 +431,52 @@ useEffect(() => {
 
           <div className="jobs-list">
 
-            {jobs.map((job) => (
-              <div className="job-item" key={job.company}>
+            {loading ? (
+              <p>Loading recommended jobs...</p>
+            ) : recommendedJobs.length > 0 ? (
+              recommendedJobs.map((job) => (
+                <div className="job-item" key={job._id}>
 
-                <div className="company-icon">
-                  {job.company[0]}
+                  <div className="company-icon">
+                    {job.company?.[0] || "J"}
+                  </div>
+
+                  <div className="job-details">
+                    <h4>{job.title}</h4>
+                    <p>
+                      {job.company} · {job.location || "Location not specified"}
+                    </p>
+                  </div>
+
+                  <div className="job-match">
+                    <span>{job.matchPercentage}% match</span>
+                    <small>Based on your skills</small>
+                  </div>
+
+                  <button
+                    className="job-arrow"
+                    type="button"
+                    onClick={() => navigate("/job-recommendations")}
+                  >
+                    <ArrowUpRight size={18} />
+                  </button>
+
                 </div>
-
-                <div className="job-details">
-                  <h4>{job.role}</h4>
-                  <p>
-                    {job.company} · {job.location}
-                  </p>
-                </div>
-
-                <div className="job-match">
-                  <span>{job.match} match</span>
-                  <small>Sample match</small>
-                </div>
-
-                <button className="job-arrow" type="button">
-                  <ArrowUpRight size={18} />
-                </button>
-
-              </div>
-            ))}
+              ))
+            ) : (
+              <p>No job recommendations available yet.</p>
+            )}
 
           </div>
+
+          <button
+            className="text-action"
+            type="button"
+            onClick={() => navigate("/job-recommendations")}
+          >
+            View All Recommendations
+            <ArrowUpRight size={16} />
+          </button>
 
         </section>
 
@@ -436,19 +508,19 @@ useEffect(() => {
               <CheckCircle size={19} />
 
               <div>
-                <b>HR Interview</b>
-                <p>Prepare common HR questions</p>
+                <b>AI Interview Practice</b>
+                <p>Get personalized questions and feedback</p>
               </div>
             </div>
 
             <button
-  className="text-action"
-  type="button"
-  onClick={() => navigate("/interview-preparation")}
->
-  Start Preparation
-  <ArrowUpRight size={16} />
-</button>
+              className="text-action"
+              type="button"
+              onClick={() => navigate("/ai-interview-preparation")}
+            >
+              Start AI Preparation
+              <ArrowUpRight size={16} />
+            </button>
 
           </div>
 
@@ -468,8 +540,8 @@ useEffect(() => {
               <BookOpen size={19} />
 
               <div>
-                <b>Advanced React.js</b>
-                <p>Frontend development</p>
+                <b>Explore Courses</b>
+                <p>Learn new technologies</p>
               </div>
             </div>
 
@@ -477,19 +549,19 @@ useEffect(() => {
               <BookOpen size={19} />
 
               <div>
-                <b>Data Structures</b>
-                <p>Technical interview preparation</p>
+                <b>Skill Development</b>
+                <p>Improve your placement readiness</p>
               </div>
             </div>
 
-           <button
-  className="text-action"
-  type="button"
-  onClick={() => navigate("/learning-resources")}
->
-  Explore Courses
-  <ArrowUpRight size={16} />
-</button>
+            <button
+              className="text-action"
+              type="button"
+              onClick={() => navigate("/learning-resources")}
+            >
+              Explore Courses
+              <ArrowUpRight size={16} />
+            </button>
 
           </div>
 

@@ -6,9 +6,11 @@ const upload = require("../middleware/uploadMiddleware");
 
 const {
     uploadResume,
-    getResumeAnalysis
+    getResumeAnalysis,
+    downloadResume
 } = require("../controllers/resumeController");
 
+// Upload resume
 router.post(
     "/upload",
     protect,
@@ -16,10 +18,18 @@ router.post(
     uploadResume
 );
 
+// Get resume analysis
 router.get(
     "/analysis",
     protect,
     getResumeAnalysis
+);
+
+// Download logged-in user's resume
+router.get(
+    "/download",
+    protect,
+    downloadResume
 );
 
 module.exports = router;

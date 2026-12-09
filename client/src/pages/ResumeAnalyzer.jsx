@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   Upload,
   FileText,
@@ -17,19 +18,21 @@ function ResumeAnalyzer() {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
+  const [downloading, setDownloading] = useState(false);
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [resumeUrl, setResumeUrl] = useState("");
   const [analysis, setAnalysis] = useState(null);
 
+  // Fetch saved resume analysis
   const fetchAnalysis = async () => {
     try {
       const response = await API.get("/resume/analysis");
 
       setAnalysis(response.data.analysis);
-      setResumeUrl(
-        `http://localhost:5000${response.data.resume}`
-      );
+      setResumeUrl(response.data.resume);
+
     } catch (err) {
       if (err.response?.status !== 404) {
         setError(
@@ -46,6 +49,7 @@ function ResumeAnalyzer() {
     fetchAnalysis();
   }, []);
 
+  // Handle PDF selection
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
 
@@ -77,6 +81,7 @@ function ResumeAnalyzer() {
     setFile(selectedFile);
   };
 
+  // Upload and analyze resume
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -100,9 +105,7 @@ function ResumeAnalyzer() {
 
       setMessage(response.data.message);
       setAnalysis(response.data.analysis);
-      setResumeUrl(
-        `http://localhost:5000${response.data.resume}`
-      );
+      setResumeUrl(response.data.resume);
 
       setFile(null);
       e.target.reset();
@@ -117,6 +120,42 @@ function ResumeAnalyzer() {
     }
   };
 
+  // Open resume through protected API
+  const handleViewResume = async () => {
+    try {
+      setDownloading(true);
+      setError("");
+
+      const response = await API.get("/resume/download", {
+        responseType: "blob"
+      });
+
+      const fileURL = window.URL.createObjectURL(response.data);
+
+      const newWindow = window.open(fileURL, "_blank");
+
+      if (!newWindow) {
+        const link = document.createElement("a");
+        link.href = fileURL;
+        link.download = "MyResume.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      setTimeout(() => {
+        window.URL.revokeObjectURL(fileURL);
+      }, 60000);
+
+    } catch (err) {
+      setError(
+        "Unable to open your resume. Please try again."
+      );
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="resume-page">
       <div className="resume-container">
@@ -128,29 +167,39 @@ function ResumeAnalyzer() {
 
         <div className="resume-heading">
           <FileText size={42} />
+
           <div>
             <h1>AI Resume Analyzer</h1>
-            <p>Upload your resume and check its ATS compatibility.</p>
+            <p>
+              Upload your resume and check its ATS compatibility.
+            </p>
           </div>
         </div>
 
         <div className="resume-card">
+
           <div className="resume-icon">
             <Upload size={40} />
           </div>
 
           <h2>Upload Your Resume</h2>
+
           <p>Select your latest resume in PDF format.</p>
 
           <form onSubmit={handleUpload}>
+
             <label className="resume-upload-box">
               <Upload size={28} />
+
               <span>
                 {file
                   ? file.name
                   : "Click here to select your PDF resume"}
               </span>
-              <small>PDF format · Maximum file size: 5 MB</small>
+
+              <small>
+                PDF format · Maximum file size: 5 MB
+              </small>
 
               <input
                 type="file"
@@ -162,8 +211,10 @@ function ResumeAnalyzer() {
             {file && (
               <div className="selected-file">
                 <FileText size={20} />
+
                 <div>
                   <b>{file.name}</b>
+
                   <small>
                     {(file.size / (1024 * 1024)).toFixed(2)} MB
                   </small>
@@ -191,33 +242,47 @@ function ResumeAnalyzer() {
               disabled={loading || !file}
             >
               <Upload size={18} />
-              {loading ? "Analyzing Resume..." : "Upload & Analyze"}
+
+              {loading
+                ? "Analyzing Resume..."
+                : "Upload & Analyze"}
             </button>
+
           </form>
 
           {resumeUrl && (
-            <a
-              href={resumeUrl}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={handleViewResume}
               className="resume-view-link"
+              disabled={downloading}
             >
-              View Uploaded Resume
-            </a>
+              <FileText size={18} />
+
+              {downloading
+                ? "Opening Resume..."
+                : "View Uploaded Resume"}
+            </button>
           )}
+
         </div>
 
         {fetching ? (
-          <p className="resume-loading">Loading your analysis...</p>
+          <p className="resume-loading">
+            Loading your analysis...
+          </p>
         ) : analysis ? (
+
           <div className="ats-results">
 
             <div className="ats-score-card">
               <Target size={30} />
+
               <h2>ATS Compatibility Score</h2>
 
               <div className="ats-score">
-                {analysis.score}<span>/100</span>
+                {analysis.score}
+                <span>/100</span>
               </div>
 
               <p>
@@ -226,25 +291,32 @@ function ResumeAnalyzer() {
             </div>
 
             <div className="ats-details-card">
+
               <h2>Resume Section Analysis</h2>
 
               {analysis.results?.map((item, index) => (
-                <div className="ats-result-row" key={index}>
+                <div
+                  className="ats-result-row"
+                  key={index}
+                >
                   <div>
                     {item.status === "Found" ? (
                       <CheckCircle color="green" size={20} />
                     ) : (
                       <XCircle color="red" size={20} />
                     )}
+
                     <span>{item.section}</span>
                   </div>
 
                   <b>{item.status}</b>
                 </div>
               ))}
+
             </div>
 
             <div className="ats-details-card">
+
               <h2>
                 <AlertCircle size={22} />
                 Improvement Suggestions
@@ -252,32 +324,44 @@ function ResumeAnalyzer() {
 
               {analysis.suggestions?.length > 0 ? (
                 <ul className="ats-suggestions">
-                  {analysis.suggestions.map((suggestion, index) => (
-                    <li key={index}>{suggestion}</li>
-                  ))}
+                  {analysis.suggestions.map(
+                    (suggestion, index) => (
+                      <li key={index}>
+                        {suggestion}
+                      </li>
+                    )
+                  )}
                 </ul>
               ) : (
                 <p>No missing sections were detected.</p>
               )}
+
             </div>
 
             <div className="ats-details-card">
+
               <h2>Resume Statistics</h2>
+
               <p>
                 Total words: <b>{analysis.wordCount}</b>
               </p>
+
             </div>
 
           </div>
+
         ) : (
+
           <div className="resume-info">
             <h3>What happens next?</h3>
+
             <ul>
               <li>Upload your PDF resume.</li>
               <li>Our system extracts text from the document.</li>
               <li>Get an ATS compatibility score and suggestions.</li>
             </ul>
           </div>
+
         )}
 
       </div>

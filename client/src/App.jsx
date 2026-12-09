@@ -20,16 +20,21 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ManageJobs from "./pages/ManageJobs";
 import ManageCourses from "./pages/ManageCourses";
 
+import AIResumeImprovement from "./pages/AIResumeImprovement";
+import AIInterviewPreparation from "./pages/AIInterviewPreparation";
+
 function App() {
   return (
     <Routes>
+
       {/* Public Pages */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Protected Pages: Logged-in Users */}
-      <Route element={<ProtectedRoute />}>
+      {/* Protected Student Pages */}
+      <Route element={<ProtectedRoute allowedRoles={["student", "admin"]} />}>
+
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/resume-analyzer" element={<ResumeAnalyzer />} />
@@ -38,14 +43,20 @@ function App() {
         <Route path="/interview-preparation" element={<InterviewPreparation />} />
         <Route path="/learning-resources" element={<LearningResources />} />
         <Route path="/application-tracking" element={<ApplicationTracking />} />
+        <Route path="/ai-resume-improvement" element={<AIResumeImprovement />} />
+        <Route path="/ai-interview-preparation" element={<AIInterviewPreparation />} />
+
       </Route>
 
       {/* Admin Only Pages */}
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/manage-jobs" element={<ManageJobs />} />
-         <Route path="/manage-courses" element={<ManageCourses />} />
+        <Route path="/manage-courses" element={<ManageCourses />} />
+
       </Route>
+
     </Routes>
   );
 }
