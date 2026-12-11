@@ -17,8 +17,10 @@ import LearningResources from "./pages/LearningResources";
 import ApplicationTracking from "./pages/ApplicationTracking";
 
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminApplications from "./pages/AdminApplications";
 import ManageJobs from "./pages/ManageJobs";
 import ManageCourses from "./pages/ManageCourses";
+import StudentDetails from "./pages/StudentDetails";
 
 import AIResumeImprovement from "./pages/AIResumeImprovement";
 import AIInterviewPreparation from "./pages/AIInterviewPreparation";
@@ -48,14 +50,16 @@ function App() {
 
       </Route>
 
-      {/* Admin Only Pages */}
-      <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+     {/* Admin Only Pages */}
+<Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
 
-        <Route path="/admin-dashboard" element={<AdminDashboard />} />
-        <Route path="/manage-jobs" element={<ManageJobs />} />
-        <Route path="/manage-courses" element={<ManageCourses />} />
+  <Route path="/admin-dashboard" element={<AdminDashboard />} />
+  <Route path="/manage-jobs" element={<ManageJobs />} />
+  <Route path="/manage-courses" element={<ManageCourses />} />
+  <Route path="/admin/students/:id" element={<StudentDetails />} />
+  <Route path="/admin-applications" element={<AdminApplications />} />
 
-      </Route>
+</Route>
 
     </Routes>
   );

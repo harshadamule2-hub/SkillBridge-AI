@@ -8,9 +8,12 @@ const {
 
 const {
     getAdminStats,
-    getAllStudents
+    getAllStudents,
+    getStudentById,
+    deleteStudent,
+    getAllApplications,
+    updateApplicationStatus
 } = require("../controllers/adminController");
-
 // All routes require admin authentication
 router.use(protect, authorizeRoles("admin"));
 
@@ -19,5 +22,9 @@ router.get("/stats", getAdminStats);
 
 // Get all registered students
 router.get("/students", getAllStudents);
+router.get("/students/:id", getStudentById);
+router.delete("/students/:id", deleteStudent);
+router.get("/applications", getAllApplications);
+router.put("/applications/:id/status", updateApplicationStatus);
 
 module.exports = router;
